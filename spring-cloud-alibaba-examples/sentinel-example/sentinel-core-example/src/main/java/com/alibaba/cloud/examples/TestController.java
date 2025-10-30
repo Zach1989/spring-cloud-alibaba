@@ -18,6 +18,7 @@ package com.alibaba.cloud.examples;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,18 +38,29 @@ public class TestController {
 	private CircuitBreakerFactory circuitBreakerFactory;
 
 	@GetMapping("/hello")
-	@SentinelResource("resource")
-	public String hello() {
-		return "Hello";
+	@SentinelResource(value = "hello", blockHandler = "exceptionHandler")
+	public String hello(long s) {
+		return String.format("Hello at %d", s);
 	}
-
+	public String exceptionHandler(long s, BlockException ex) {
+		// Do some log here.
+		ex.printStackTrace();
+		return "Oops, error occurred at " + s;
+	}
 	@GetMapping("/aa")
-	@SentinelResource("aa")
+	@SentinelResource(value = "aa")
 	public String aa(int b, int a) {
 		return "Hello test";
 	}
 
+	public String myHandler(int b, int a, BlockException e) {
+
+		return "自定义结果";
+	}
+
+
 	@GetMapping("/test")
+	@SentinelResource(value = "test", blockHandler = "handleException", blockHandlerClass = {ExceptionUtil.class})
 	public String test1() {
 		return "Hello test";
 	}
